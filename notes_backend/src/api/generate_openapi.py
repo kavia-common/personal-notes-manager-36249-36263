@@ -1,15 +1,23 @@
+"""
+Utility to generate and persist OpenAPI spec to interfaces/openapi.json.
+
+Run:
+    python -m src.api.generate_openapi
+"""
 import json
-import os
+from pathlib import Path
 
-from src.api.main import app
+from .main import app
 
-# Get the OpenAPI schema
-openapi_schema = app.openapi()
 
-# Write to file
-output_dir = "interfaces"
-os.makedirs(output_dir, exist_ok=True)
-output_path = os.path.join(output_dir, "openapi.json")
+def main() -> None:
+    interfaces_dir = Path(__file__).resolve().parents[2] / "interfaces"
+    interfaces_dir.mkdir(parents=True, exist_ok=True)
+    out_path = interfaces_dir / "openapi.json"
+    with out_path.open("w", encoding="utf-8") as f:
+        json.dump(app.openapi(), f, indent=2)
+    print(f"Wrote OpenAPI to {out_path}")
 
-with open(output_path, "w") as f:
-    json.dump(openapi_schema, f, indent=2)
+
+if __name__ == "__main__":
+    main()
