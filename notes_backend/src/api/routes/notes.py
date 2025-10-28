@@ -1,10 +1,17 @@
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
-from pydantic import Field
+from fastapi import APIRouter, Depends, HTTPException, Response, status, Query
 
-from ...core.repository import NotesRepository
-from ...core.schemas import NoteCreate, NoteRead, NoteUpdate
+# Adjust imports to be relative to the 'api' package (two levels up from routes):
+# src/
+#   api/
+#     routes/
+#       notes.py   -> needs to import from src/core -> two dots up to 'api', three to root
+# The correct relative path from api/routes to core is '..' (to api) then '..' (to src) then 'core' is at same level as api.
+# However, Python package relative import counts only packages. Here, 'api' and 'core' are sibling packages under 'src'.
+# So we should go up two levels to 'src' and then down to 'core'.
+from ..core.repository import NotesRepository  # type: ignore
+from ..core.schemas import NoteCreate, NoteRead, NoteUpdate  # type: ignore
 
 router = APIRouter()
 
@@ -25,9 +32,9 @@ def get_repository() -> NotesRepository:
     },
 )
 def list_notes(
-    q: Optional[str] = None,
-    limit: int = Field(50, ge=1, le=100),
-    offset: int = Field(0, ge=0),
+    q: Optional[str] = Query(default=None, description="Full-text query across title and content"),
+    limit: int = Query(50, ge=1, le=100, description="Maximum number of notes to return"),
+    offset: int = Query(0, ge=0, description="Number of notes to skip for pagination"),
     repo: NotesRepository = Depends(get_repository),
 ):
     """List notes with optional query, limit and offset."""
