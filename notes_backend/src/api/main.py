@@ -23,6 +23,20 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Ensure data directory exists on startup without doing heavy IO.
+@app.on_event("startup")
+def ensure_data_dir() -> None:
+    """Ensure the storage data directory exists before handling requests."""
+    try:
+        # Defer heavy IO; only create the base directory if missing.
+        from pathlib import Path
+        base_dir = Path(__file__).resolve().parents[2] / "data"
+        base_dir.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        # Do not fail startup for directory issues; storage layer will handle lazily.
+        # This prevents the app from crashing at import/startup.
+        pass
+
 
 # PUBLIC_INTERFACE
 @app.get("/", tags=["health"], summary="Health Check")

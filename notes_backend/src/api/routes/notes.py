@@ -2,16 +2,10 @@ from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status, Query
 
-# Adjust imports to be relative to the 'api' package (two levels up from routes):
-# src/
-#   api/
-#     routes/
-#       notes.py   -> needs to import from src/core -> two dots up to 'api', three to root
-# The correct relative path from api/routes to core is '..' (to api) then '..' (to src) then 'core' is at same level as api.
-# However, Python package relative import counts only packages. Here, 'api' and 'core' are sibling packages under 'src'.
-# So we should go up two levels to 'src' and then down to 'core'.
-from ..core.repository import NotesRepository  # type: ignore
-from ..core.schemas import NoteCreate, NoteRead, NoteUpdate  # type: ignore
+# Use absolute imports to reference sibling package 'core' under the top-level 'src' package.
+# This avoids fragile relative import depth from 'api.routes'.
+from src.core.repository import NotesRepository
+from src.core.schemas import NoteCreate, NoteRead, NoteUpdate
 
 router = APIRouter()
 
